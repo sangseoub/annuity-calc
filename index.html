@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>최저보증 연금 비교 계산기</title>
+  <style>
+    :root{--bg:#0b1017;--card:#121a24;--ink:#e6edf6;--muted:#9fb0c6;--brand:#4da3ff;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--line:#1f2a38}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",sans-serif}
+    .wrap{max-width:980px;margin:24px auto;padding:0 16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    h1{font-size:24px;margin:0 0 12px}
+    h2{font-size:18px;margin:18px 0 8px}
+    p{color:var(--muted);margin:6px 0}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px;white-space:nowrap}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    input,select,button{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d131b;color:#e6edf6}
+    input::placeholder{color:#6b7b91}
+    input[type=number]{appearance:textfield}
+    input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+    input[type=checkbox]{width:auto}
+    button{cursor:pointer;background:linear-gradient(180deg,#5db1ff,#3a8df2);border:none;font-weight:600}
+    button.secondary{background:#0d131b;border:1px solid var(--line)}
+    .company-list{display:flex;flex-direction:column;gap:10px}
+    .company-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0d131b}
+    .company-item label{margin:0;color:#e6edf6}
+    .note{font-size:12px;color:#9fb0c6}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;font-size:14px}
+    th{font-size:13px;color:#bcd0e8;letter-spacing:.02em}
+    .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px}
+    .ok{background:rgba(34,197,94,.12);color:#44d07b;border:1px solid rgba(34,197,94,.25)}
+    .warn{background:rgba(245,158,11,.12);color:#f6b85c;border:1px solid rgba(245,158,11,.25)}
+    .err{background:rgba(239,68,68,.12);color:#ff8b8b;border:1px solid rgba(239,68,68,.25)}
+    .footer{font-size:12px;color:#7f92aa;margin-top:16px}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+    .sr{position:absolute;left:-10000px}
+    details{margin-top:16px}
+    .pass{color:#22c55e}.fail{color:#ef4444}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>최저보증 연금 비교 계산기 <span class="badge ok">블로그 링크용</span></h1>
+      <p class="note">선택한 보험사의 최저보증연금액과 연간 연금액을 비교합니다. (오프라인 동작, 외부 파일 불러오지 않음)</p>
+
+      <h2>1) 기본 정보 입력</h2>
+      <div class="fields">
+        <div>
+          <label for="name">이름</label>
+          <input id="name" placeholder="홍길동" />
+        </div>
+        <div>
+          <label for="dob">생년월일</label>
+          <input id="dob" type="date" />
+        </div>
+        <div>
+          <label for="ageYears">나이(세)</label>
+          <input id="ageYears" type="number" inputmode="numeric" placeholder="예: 47" />
+        </div>
+        <div>
+          <label for="sex">성별</label>
+          <select id="sex"><option value="male">남자</option><option value="female">여자</option></select>
+        </div>
+        <div>
+          <label for="monthly">매월 납입금액(원)</label>
+          <input id="monthly" type="number" inputmode="numeric" placeholder="300000" />
+        </div>
+        <div>
+          <label for="payYears">납입기간(년)</label>
+          <select id="payYears">
+            <option value="10">10</option>
+            <option value="12">12</option>
+            <option value="15">15</option>
+          </select>
+        </div>
+        <div>
+          <label for="startAge">연금개시 나이</label>
+          <input id="startAge" type="number" inputmode="numeric" placeholder="67" />
+        </div>
+      </div>
+
+      <h2>2) 비교할 보험사 선택</h2>
+      <div id="companyList" class="company-list" aria-label="보험사 목록"></div>
+      <p class="note">규칙은 이 파일의 RULES 객체에서 관리합니다. (rules.json 사용 안 함)</p>
+
+      <div class="actions">
+        <button id="calcBtn">계산하기</button>
+        <button id="resetBtn" class="secondary">초기화</button>
+      </div>
+
+      <h2>결과</h2>
+      <div id="warnings"></div>
+      <div class="card" style="background:#0d131b;margin-top:8px">
+        <table id="resultTable" aria-describedby="tableDesc">
+          <caption id="tableDesc" class="sr">계산 결과 표</caption>
+          <thead>
+            <tr>
+              <th>상품이름</th>
+              <th>연금개시나이</th>
+              <th>월납입금액</th>
+              <th>납입기간</th>
+              <th>총납입금액</th>
+              <th>최저보증연금</th>
+              <th>연금액(년단위)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="actions">
+          <button id="csvBtn" class="secondary">CSV 다운로드</button>
+          <button id="shareBtn" class="secondary">결과 링크 복사</button>
+        </div>
+        <div class="footer">본 계산기는 참고용이며 실제 지급 기준은 각 보험사 약관을 따릅니다.</div>
+      </div>
+
+      <details>
+        <summary>개발자 테스트 보기</summary>
+        <div id="testResults" class="note"></div>
+      </details>
+
+      <h2>어떻게 계산하나요?</h2>
+      <ul class="note">
+        <li>총납입금액 = 월납입 × 12 × 납입기간</li>
+        <li>가입나이 = 생년월일 또는 나이(세) 중 하나 입력 → 자동 동기화</li>
+        <li>연금개시 전 보험기간 = 연금개시나이 − 가입나이</li>
+        <li>최저보증연금기준금액 = 총납입금액 + (총납입금액 × 단리이자율 × 연금개시 전 보험기간)</li>
+        <li>연금액(년) = 최저보증연금기준금액 × 기본지급률 × (1 + 장기유지 가산율)</li>
+      </ul>
+
+      <div class="footer">입력 데이터는 서버로 전송되지 않습니다.</div>
+    </div>
+  </div>
+
+<script>
+/* 규칙: 내장 */
+const COPY_OF_KDB={
+  interest:{thresholdYears:20,rateBelow:0.07,rateAtOrAbove:0.05},
+  baseRates:{
+    male:[[55,59,0.0400],[60,64,0.0465],[65,69,0.0510],[70,80,0.0550]],
+    female:[[55,59,0.0380],[60,64,0.0445],[65,69,0.0485],[70,80,0.0530]]
+  },
+  longTermAddons:[[20,24,0.05],[25,29,0.10],[30,39,0.15],[40,200,0.25]]
+};
+const BUILTIN_RULES={
+  "KDB생명":JSON.parse(JSON.stringify(COPY_OF_KDB)),
+  "IBK생명":JSON.parse(JSON.stringify(COPY_OF_KDB)),
+  "IM생명":JSON.parse(JSON.stringify(COPY_OF_KDB)),
+  "하나생명":JSON.parse(JSON.stringify(COPY_OF_KDB))
+};
+let RULES = BUILTIN_RULES;
+
+/* 유틸 */
+const fmt=n=>n.toLocaleString('ko-KR');
+const num=v=>Number(String(v).replace(/[^\d.-]/g,''))||0;
+function pickBaseRate(br,sex,startAge){const arr=br[sex];if(!arr)return null;for(const [min,max,rate] of arr){if(startAge>=min&&startAge<=max)return rate}return null}
+function pickAddon(addons,years){for(const [min,max,ad]of addons){if(years>=min&&years<=max)return ad}return 0}
+function ageFromDob(s){if(!s)return NaN;const t=new Date(),d=new Date(s);if(isNaN(d))return NaN;let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return Math.max(0,a)}
+function dobFromAge(age){const t=new Date();const y=t.getFullYear()-age;let m=t.getMonth(),d=t.getDate();if(m===1&&d===29)d=28;return new Date(y,m,d).toISOString().slice(0,10)}
+
+/* 상태 */
+let selected=new Set();
+
+/* 렌더 */
+function renderCompanyList(){
+  const box=document.getElementById('companyList');
+  box.innerHTML='';
+  Object.keys(RULES).forEach(k=>{
+    const id=`cmp-${k}`;
+    const row=document.createElement('div');
+    row.className='company-item';
+    row.innerHTML=`<input type="checkbox" id="${id}" data-key="${k}"><label for="${id}">${k}</label>`;
+    box.appendChild(row);
+    row.querySelector('input').addEventListener('change',e=>{
+      if(e.target.checked){selected.add(k)}else{selected.delete(k)}
+    });
+  });
+}
+
+/* 알림 */
+function toast(msg,type='warn'){
+  const w=document.getElementById('warnings');
+  const div=document.createElement('div');
+  const cls=type==='err'?'err':type==='ok'?'ok':'warn';
+  div.className=`badge ${cls}`;div.textContent=msg;w.innerHTML='';w.appendChild(div);
+}
+
+/* 동기화 */
+function syncAgeFromDob(){const dob=document.getElementById('dob').value;const age=ageFromDob(dob);if(Number.isFinite(age))document.getElementById('ageYears').value=age}
+function syncDobFromAge(){const a=parseInt(document.getElementById('ageYears').value,10);if(Number.isFinite(a)&&a>=0)document.getElementById('dob').value=dobFromAge(a)}
+
+/* 검증 & 계산 */
+function validateInputs(){
+  const name=document.getElementById('name').value.trim();
+  const sex=document.getElementById('sex').value;
+  const monthly=num(document.getElementById('monthly').value);
+  const payYears=parseInt(document.getElementById('payYears').value,10);
+  const startAge=num(document.getElementById('startAge').value);
+  let dob=document.getElementById('dob').value;
+  let joinAge=num(document.getElementById('ageYears').value);
+
+  if(!dob && Number.isFinite(joinAge) && joinAge>0){dob=dobFromAge(joinAge);document.getElementById('dob').value=dob}
+  if((!Number.isFinite(joinAge)||joinAge<=0)&&dob){joinAge=ageFromDob(dob);document.getElementById('ageYears').value=joinAge}
+
+  if(!name||!sex||!monthly||!payYears||!startAge||!dob||!Number.isFinite(joinAge)){toast('이름, 생년월일/나이, 성별, 금액·기간·개시나이를 입력해주세요.','err');return null}
+  const dur=startAge-joinAge;if(dur<=0){toast('연금개시 나이는 입력 나이보다 커야 합니다.','err');return null}
+  if(selected.size===0){toast('비교할 보험사를 선택하세요.','err');return null}
+  return {name,sex,monthly,payYears,startAge,joinAge,durToStart:dur};
+}
+
+function computeOne(key,input){
+  const rule=RULES[key];const {sex,monthly,payYears,startAge,durToStart}=input;
+  const totalPaid=monthly*12*payYears;
+  const r=durToStart<rule.interest.thresholdYears?rule.interest.rateBelow:rule.interest.rateAtOrAbove;
+  const guaranteed=totalPaid+(totalPaid*r*durToStart);
+  const base=pickBaseRate(rule.baseRates,sex,startAge);
+  if(base==null){return{ok:false,message:`${key}: 해당 연금개시 나이의 기본지급률이 없습니다.`}}
+  const addon=pickAddon(rule.longTermAddons,durToStart);
+  const annual=guaranteed*base*(1+addon);
+  return{ok:true,row:[key,`${startAge}세`,fmt(monthly)+'원',`${payYears}년`,fmt(totalPaid)+'원',fmt(Math.round(guaranteed))+'원',fmt(Math.round(annual))+'원']};
+}
+
+function renderTable(rows){
+  const tb=document.querySelector('#resultTable tbody');tb.innerHTML='';
+  rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>{const td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)});
+}
+
+/* 액션 */
+function toCSV(){
+  const head=['상품이름','연금개시나이','월납입금액','납입기간','총납입금액','최저보증연금','연금액(년단위)'];
+  const rows=[...document.querySelectorAll('#resultTable tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent));
+  const csv=[head,...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'\"')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='annuity_comparison.csv';a.click();URL.revokeObjectURL(url);
+}
+function shareLink(){
+  const params=new URLSearchParams();
+  ['name','dob','ageYears','sex','monthly','payYears','startAge'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)params.set(id,el.value)});
+  params.set('companies',Array.from(selected).join('|'));
+  const base=location.origin?(location.origin+location.pathname):location.href.split('#')[0].split('?')[0];
+  const share=base+'?'+params.toString();
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(share).then(()=>toast('결과 링크가 복사되었습니다.','ok'))}else{prompt('아래 링크를 복사하세요',share)}
+}
+function resetAll(){
+  document.getElementById('name').value='';
+  document.getElementById('dob').value='';
+  document.getElementById('ageYears').value='';
+  document.getElementById('sex').value='male';
+  document.getElementById('monthly').value='';
+  document.getElementById('payYears').value='10';
+  document.getElementById('startAge').value='';
+  selected.clear();
+  document.querySelectorAll('#companyList input[type="checkbox"]').forEach(c=>c.checked=false);
+  document.querySelector('#resultTable tbody').innerHTML='';
+  document.getElementById('warnings').innerHTML='';
+  toast('초기화 완료','ok');
+}
+
+/* 쿼리 로드 */
+function loadFromQuery(){
+  const q=new URLSearchParams(location.search);
+  const setIf=id=>{if(q.get(id)){document.getElementById(id).value=q.get(id)}};
+  ['name','dob','ageYears','sex','monthly','payYears','startAge'].forEach(setIf);
+  if(q.get('dob')&&!q.get('ageYears'))syncAgeFromDob();
+  if(q.get('ageYears')&&!q.get('dob'))syncDobFromAge();
+  if(q.get('companies')){
+    const want=new Set(q.get('companies').split('|'));
+    document.querySelectorAll('#companyList input[type="checkbox"]').forEach(chk=>{
+      const k=chk.dataset.key;if(want.has(k)){chk.checked=true;selected.add(k)}
+    });
+  }
+}
+
+/* 테스트 */
+function almostEqual(a,b,eps=1){return Math.abs(a-b)<=eps}
+function runSelfTests(){
+  const R=RULES['KDB생명'];
+  const monthly=300000,payYears=10,joinAge=45,startAge=65,dur=20,total=monthly*12*payYears;
+  const r=dur<R.interest.thresholdYears?R.interest.rateBelow:R.interest.rateAtOrAbove;
+  const guaranteed=total+(total*r*dur);
+  const base=0.051,addon=0.05,expectAnnual=Math.round(guaranteed*base*(1+addon));
+  const out=computeOne('KDB생명',{sex:'male',monthly,payYears,startAge,joinAge,durToStart:dur});
+  const ok1=out.ok&&almostEqual(Number(out.row[6].replace(/[^\d]/g,'')),expectAnnual,2);
+
+  const monthly2=200000,payYears2=12,joinAge2=60,startAge2=70,dur2=10,total2=monthly2*12*payYears2;
+  const r2=dur2<R.interest.thresholdYears?R.interest.rateBelow:R.interest.rateAtOrAbove;
+  const guaranteed2=total2+(total2*r2*dur2);
+  const base2=0.053,addon2=0.05,expectAnnual2=Math.round(guaranteed2*base2*(1+addon2));
+  const out2=computeOne('KDB생명',{sex:'female',monthly:monthly2,payYears:payYears2,startAge:startAge2,joinAge:joinAge2,durToStart:dur2});
+  const ok2=out2.ok&&almostEqual(Number(out2.row[6].replace(/[^\d]/g,'')),expectAnnual2,2);
+
+  const out3=computeOne('KDB생명',{sex:'male',monthly:100000,payYears:10,startAge:54,joinAge:30,durToStart:24});
+  const ok3=out3.ok===false;
+
+  const ad24=pickAddon(R.longTermAddons,24),ad25=pickAddon(R.longTermAddons,25);
+  const ok4=Math.abs(ad24-0.05)<1e-9&&Math.abs(ad25-0.10)<1e-9;
+
+  const el=document.getElementById('testResults');
+  el.innerHTML=`테스트1: <b class="${ok1?'pass':'fail'}">${ok1?'PASS':'FAIL'}</b><br/>`+
+               `테스트2: <b class="${ok2?'pass':'fail'}">${ok2?'PASS':'FAIL'}</b><br/>`+
+               `테스트3: <b class="${ok3?'pass':'fail'}">${ok3?'PASS':'FAIL'}</b><br/>`+
+               `테스트4: <b class="${ok4?'pass':'fail'}">${ok4?'PASS':'FAIL'}</b>`;
+}
+
+/* 시작 */
+(function init(){
+  try{
+    renderCompanyList();
+    document.getElementById('dob').addEventListener('change',syncAgeFromDob);
+    document.getElementById('ageYears').addEventListener('input',syncDobFromAge);
+    document.getElementById('calcBtn').addEventListener('click',()=>{
+      const input=validateInputs();if(!input)return;
+      const rows=[];
+      for(const k of selected){const out=computeOne(k,input);if(!out.ok){toast(out.message,'warn');continue}rows.push(out.row)}
+      if(rows.length===0){toast('표시할 결과가 없습니다.','warn');return}
+      renderTable(rows);toast('계산 완료','ok');
+    });
+    document.getElementById('resetBtn').addEventListener('click',resetAll);
+    document.getElementById('csvBtn').addEventListener('click',toCSV);
+    document.getElementById('shareBtn').addEventListener('click',shareLink);
+    loadFromQuery();
+    runSelfTests();
+  }catch(e){
+    const w=document.getElementById('warnings');const div=document.createElement('div');
+    div.className='badge err';div.textContent='오류가 발생했습니다: '+(e&&e.message?e.message:String(e));w.appendChild(div);
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
