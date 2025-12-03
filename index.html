@@ -34,57 +34,49 @@
     .warn{background:rgba(245,158,11,.12);color:#f6b85c;border:1px solid rgba(245,158,11,.25)}
     .err{background:rgba(239,68,68,.12);color:#ff8b8b;border:1px solid rgba(239,68,68,.25)}
     .footer{font-size:12px;color:#7f92aa;margin-top:16px}
-    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
     .sr{position:absolute;left:-10000px}
     details{margin-top:16px}
     .pass{color:#22c55e}.fail{color:#ef4444}
-/*
-    .result-grid{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start}
-    @media (max-width:800px){.result-grid{grid-template-columns:1fr}}
-    .meta-card{background:#0d131b;border:1px solid var(--line);border-radius:12px;padding:12px}
-    .meta-card h3{margin:0 0 8px;font-size:14px;color:#bcd0e8}
-    */
-/* 결과 제목 + 요약: 한 줄 정렬 */
-.result-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin:18px 0 8px; /* h2 기존 여백 대체 */
-}
 
-/* h2 오른쪽 요약을 가로 칩으로 */
-.meta-inline{
-  display:flex;
-  flex-wrap:nowrap;   /* 한 줄 유지 */
-  gap:10px;
-  align-items:center;
-  white-space:nowrap; /* 줄바꿈 방지 */
-  overflow:auto;      /* 넘치면 가로 스크롤 */
-}
-.meta-chip{
-  display:inline-flex;
-  gap:6px;
-  align-items:baseline;
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:6px 10px;
-  background:#0d131b;
-  font-size:13px;
-}
-.meta-label{font-size:12px;color:var(--muted);letter-spacing:.02em}
-.meta-value{font-weight:700;color:var(--ink)}
+    /* 결과 제목 + 요약: 한 줄 정렬 */
+    .result-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}
+    .meta-inline{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;white-space:nowrap;overflow:auto}
+    .meta-chip{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:#0d131b;font-size:13px}
+    .meta-label{font-size:12px;color:var(--muted);letter-spacing:.02em}
+    .meta-value{font-weight:700;color:var(--ink)}
 
-
-
-
+    /* 개발자 패널 */
+    .dev-btn{background:#0d131b;border:1px solid var(--line)}
+    .dev-panel-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,.5);
+      display:none;align-items:flex-end; /* 모바일 아래 시트 느낌 */
+    }
+    .dev-panel{background:var(--card);border-top-left-radius:16px;border-top-right-radius:16px;width:100%;max-height:85vh;overflow:auto;border:1px solid var(--line)}
+    .dev-panel .head{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+    .dev-panel .head h3{margin:0;font-size:16px;color:#bcd0e8}
+    .dev-panel .body{padding:12px 14px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .toolbar button{padding:8px 12px;border-radius:10px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+    .dev-table{width:100%;border-collapse:collapse}
+    .dev-table th,.dev-table td{border-bottom:1px solid var(--line);padding:8px 10px;font-size:13px;text-align:left;white-space:nowrap}
+    .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:#0d131b;font-size:12px}
+    .muted{color:#9fb0c6}
+    .right{margin-left:auto}
+    .danger{background:linear-gradient(180deg,#ff7a7a,#ef4444)}
+    .ghost{background:#0d131b;border:1px solid var(--line)}
+    @media(min-width:900px){
+      .dev-panel{max-width:980px;margin:0 auto;border-radius:16px}
+      .dev-panel-backdrop{align-items:center;justify-content:center}
+    }
   </style>    
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>최저보증 연금 비교 계산기 <span class="badge ok">블로그 링크용</span></h1>
-      <p class="note">선택한 보험사의 최저보증연금액과 연간 연금액을 비교합니다. (오프라인 동작, 외부 파일 불러오지 않음)</p>
+      <h1>최저보증연금(단리) 비교 계산기 <span class="badge ok">2025년 8월 기준</span></h1>
+      <p class="note">선택한 보험사의 최저보증연금액과 연간 연금액을 비교합니다. (오프라인/온라인 모두 동작, 외부 파일 불러오지 않음)</p>
 
       <h2>1) 기본 정보 입력</h2>
       <div class="fields">
@@ -98,7 +90,7 @@
         </div>
         <div>
           <label for="ageYears">나이(보험나이, 직접 입력 가능)</label>
-         <input id="ageYears" type="number" inputmode="numeric" placeholder="자동 계산(보험나이)"  />
+          <input id="ageYears" type="number" inputmode="numeric" placeholder="자동 계산(보험나이)"  />
         </div>
         <div>
           <label for="sex">성별</label>
@@ -111,14 +103,16 @@
         <div>
           <label for="payYears">납입기간(년)</label>
           <select id="payYears">
-            <option value="10">10</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+            <option value="10" selected>10</option>
             <option value="12">12</option>
             <option value="15">15</option>
           </select>
         </div>
         <div>
           <label for="startAge">연금개시 나이</label>
-          <input id="startAge" type="number" inputmode="numeric" placeholder="67" />
+          <input id="startAge" type="number" inputmode="numeric" placeholder="65" />
         </div>
       </div>
 
@@ -129,42 +123,37 @@
       <div class="actions">
         <button id="calcBtn">계산하기</button>
         <button id="resetBtn" class="secondary">초기화</button>
+        <!-- 개발자 테스트 버튼 -->
+        
       </div>
 
-<div class="result-header">
-  <h2>결과</h2>
-  <div id="resultMeta" class="meta-inline"><!-- JS가 채움 --></div>
-</div>
-<div id="warnings"></div>
+      <div class="result-header">
+        <h2>결과</h2>
+        <div id="resultMeta" class="meta-inline"><!-- JS가 채움 --></div>
+      </div>
+      <div id="warnings"></div>
 
-<div class="card" style="background:#0d131b;margin-top:8px">
-  <div>
-    <table id="resultTable" aria-describedby="tableDesc">
-      <caption id="tableDesc" class="sr">계산 결과 표</caption>
-      <thead>
-        <tr>
-          <th>상품이름</th>
-          <th>기본지급률</th>
-          <th>장기유지가산율</th>
-          <th>최저보증연금액</th>
-          <th>연금액</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-    <div class="actions">
-      <button id="csvBtn" class="secondary">CSV 다운로드</button>
-      <button id="shareBtn" class="secondary">결과 링크 복사</button>
-    </div>
-    <div class="footer">본 계산기는 참고용이며 실제 지급 기준은 각 보험사 약관을 따릅니다.</div>
-  </div>
-</div>
-
-
-
+      <div class="card" style="background:#0d131b;margin-top:8px">
+        <div>
+          <table id="resultTable" aria-describedby="tableDesc">
+            <caption id="tableDesc" class="sr">계산 결과 표</caption>
+            <thead>
+              <tr>
+                <th>상품이름</th>
+                <th>기본지급률</th>
+                <th>장기유지가산율</th>
+                <th>최저보증연금액</th>
+                <th>연금액</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="footer">본 계산기는 참고용이며, 회사별 산출 식에 따라 단순 계산된 내용입니다. 실제 가입가능 여부 및 기타 지급 기준은 각 보험사 약관을 따릅니다.</div>
+        </div>
+      </div>
 
       <details>
-        <summary>개발자 테스트 보기</summary>
+        <summary>개발자 테스트 보기(간단)</summary>
         <div id="testResults" class="note"></div>
       </details>
 
@@ -173,563 +162,341 @@
         <li>총납입금액 = 월납입 × 12 × 납입기간</li>
         <li>가입나이 = 생년월일 또는 나이(세) 중 하나 입력 → 자동 동기화</li>
         <li>연금개시 전 보험기간 = 연금개시나이 − 가입나이</li>
-        <li>최저보증연금기준금액 = 총납입금액 + (총납입금액 × 단리이자율 × 연금개시 전 보험기간)</li>
+        <li>최저보증연금기준금액은 회사마다 산출식이 모두 다릅니다.</li>
         <li>연금액(년) = 최저보증연금기준금액 × 기본지급률 × (1 + 장기유지 가산율)</li>
       </ul>
 
-      <div class="footer">입력 데이터는 서버로 전송되지 않습니다.</div>
+      //<div class="footer">입력 데이터와 로그는 서버로 전송되지 않으며, 이 브라우저의 저장소(localStorage)에만 보관됩니다.</div>
+
+      <!-- 페이지 맨 아래 쯤, 카드 밖/하단에 두세요 -->
+<div class="wrap" style="margin-top:16px">
+  <div class="actions" style="justify-content:center">
+    <button id="devBtn" class="dev-btn">개발자 테스트</button>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <!-- 개발자 패널 (모달) -->
+  <div id="devBackdrop" class="dev-panel-backdrop" role="dialog" aria-modal="true" aria-labelledby="devPanelTitle">
+    <div class="dev-panel">
+      <div class="head">
+        <h3 id="devPanelTitle">개발자 테스트 · 로그 뷰어</h3>
+        <div class="right">
+          <button id="devClose" class="ghost">닫기</button>
+        </div>
+      </div>
+      <div class="body">
+        <div class="toolbar">
+          <button id="btnRefresh" class="ghost">새로고침</button>
+          <button id="btnExport" class="ghost">CSV 내보내기</button>
+          <button id="btnDeleteSel" class="warn">선택 삭제</button>
+          <button id="btnClearAll" class="danger">전체 초기화</button>
+          <span class="pill muted" id="logCount">0건</span>
+        </div>
+        <div class="table-wrap">
+          <table class="dev-table" id="devTable">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="chkAll"></th>
+                <th>#</th>
+                <th>시각</th>
+                <th>이름</th>
+                <th>성별</th>
+                <th>가입나이</th>
+                <th>개시나이</th>
+                <th>월납입</th>
+                <th>납입기간</th>
+                <th>총납입</th>
+                <th>보험기간</th>
+                <th>선택사</th>
+                <th>결과행수</th>
+              </tr>
+            </thead>
+            <tbody><!-- JS 렌더 --></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:8px">
+          * 로그는 이 브라우저에만 저장됩니다. 다른 기기/브라우저에서는 보이지 않습니다.<br>
+          * 중앙 서버 로그가 필요하면 Netlify Functions(+D1/Firestore 등)로 확장 가능합니다.
+        </p>
+      </div>
     </div>
   </div>
 
 <script>
-/* 규칙: 내장 */
-// KDB
-const COPY_OF_KDB={
-  interest:{thresholdYears:20,rateBelow:0.07,rateAtOrAbove:0.06},
-  baseRates:{
-    male:[[55,59,0.0360],[60,64,0.0397],[65,69,0.0458],[70,74,0.0505],[75,80,0.0563]],
-    female:[[55,59,0.0348],[60,64,0.0380],[65,69,0.0435],[70,74,0.0481],[75,80,0.0541]]
-  },
-  longTermAddons:[[0,24,0.00],[25,39,0.30],[40,54,0.35],[55,200,0.40]]
-};
-
-//IBK
-const COPY_OF_IBK={
-  interest:{thresholdYears:20,rateBelow:0.08,rateAtOrAbove:0.05},
-  baseRates:{
-    male:[[30,39,0.0240],[40,49,0.0280],[50,54,0.0305],[55,59,0.0350],[60,64,0.0420],[65,69,0.0470],[70,100,0.0505]],
-    female:[[30,39,0.0220],[40,49,0.0260],[50,54,0.0285],[55,59,0.0330],[60,64,0.0400],[65,69,0.0450],[70,100,0.0485]]
-  },
-  longTermAddons:[[0,19,0.00],[20,24,0.07],[25,29,0.16],[30,200,0.24]]
-};
-
-//IM생명
-//"IM생명/IM 스타트PRO변액염금보험_2506"
-const COPY_OF_IM_START={
-  interest:{thresholdYears:40,rateBelow:0.07,rateAtOrAbove:0.05},
-  baseRates:{
-    male:[[45,49,0.0280],[50,54,0.0330],[55,59,0.0390],[60,64,0.0465],[65,69,0.0515],[70,74,0.0550],[75,80,0.0550]],
-    female:[[45,49,0.0260],[50,54,0.0310],[55,59,0.0360],[60,64,0.0445],[65,69,0.0490],[70,74,0.0530],[75,80,0.0530]]
-  },
-  longTermAddons:[[0,34,0.00],[35,39,0.20],[40,200,0.30]]
-};
-
-//"IM생명/IM 마스터PRO변액염금보험_2506"
-const COPY_OF_IM_MASTER={
-  interest:{thresholdYears:30,rateBelow:0.07,rateAtOrAbove:0.05},
-  baseRates:{
-    male:[[50,54,0.0330],[55,59,0.0390],[60,64,0.0465],[65,69,0.0515],[70,80,0.0550]],
-    female:[[50,54,0.0310],[55,59,0.0360],[60,64,0.0445],[65,69,0.0490],[70,80,0.0530]]
-  },
-  longTermAddons:[[0,24,0.00],[25,29,0.13],[30,34,0.15],[35,39,0.17],[40,200,0.26]]
-};
-
+/* ========== 규칙(생략 없이 포함) ========== */
+const COPY_OF_KDB={interest:{thresholdYears:20,rateBelow:0.07,rateAtOrAbove:0.06},baseRates:{male:[[55,59,0.0428],[60,64,0.0497],[65,69,0.0545],[70,74,0.0588],[75,80,0.0588]],female:[[55,59,0.406],[60,64,0.0476],[65,69,0.0518],[70,74,0.0567],[75,80,0.0567]]},longTermAddons:[[0,24,0.00],[25,29,0.10],[30,39,0.15],[40,200,0.25]]};
+const COPY_OF_IBK={interest:{thresholdYears:20,rateBelow:0.08,rateAtOrAbove:0.05},baseRates:{male:[[30,39,0.0240],[40,49,0.0280],[50,54,0.0305],[55,59,0.0350],[60,64,0.0420],[65,69,0.0470],[70,100,0.0505]],female:[[30,39,0.0220],[40,49,0.0260],[50,54,0.0285],[55,59,0.0330],[60,64,0.0400],[65,69,0.0450],[70,100,0.0485]]},longTermAddons:[[0,19,0.00],[20,24,0.07],[25,29,0.16],[30,200,0.24]]};
+const COPY_OF_IM_START={interest:{thresholdYears:40,rateBelow:0.07,rateAtOrAbove:0.05},baseRates:{male:[[45,49,0.0280],[50,54,0.0330],[55,59,0.0390],[60,64,0.0465],[65,69,0.0515],[70,74,0.0550],[75,80,0.0550]],female:[[45,49,0.0260],[50,54,0.0310],[55,59,0.0360],[60,64,0.0445],[65,69,0.0490],[70,74,0.0530],[75,80,0.0530]]},longTermAddons:[[0,34,0.00],[35,39,0.20],[40,200,0.30]]};
+const COPY_OF_IM_MASTER={interest:{thresholdYears:30,rateBelow:0.07,rateAtOrAbove:0.05},baseRates:{male:[[50,54,0.0330],[55,59,0.0390],[60,64,0.0465],[65,69,0.0515],[70,80,0.0550]],female:[[50,54,0.0310],[55,59,0.0360],[60,64,0.0445],[65,69,0.0490],[70,80,0.0530]]},longTermAddons:[[0,24,0.00],[25,29,0.13],[30,34,0.15],[35,39,0.17],[40,200,0.26]]};
+const COPY_OF_SINHAN={interest:{thresholdYears:20,rateBelow:0.06,rateAtOrAbove:0.04},baseRates:{male:[[50,54,0.0282],[55,59,0.0307],[60,64,0.0340],[65,69,0.0385],[70,74,0.0435],[75,200,0.0500]],female:[[50,54,0.0273],[55,59,0.0295],[60,64,0.0325],[65,69,0.0365],[70,74,0.0415],[75,200,0.0480]]},longTermAddons:[[0,24,0.00],[25,39,0.30],[40,54,0.35],[55,200,0.40]]};
+const COPY_OF_SAMSUNG={interest:{thresholdYears:100,rateBelow:0.05,rateAtOrAbove:0.05},baseRates:{male:[[45,49,0.0320],[50,54,0.0320],[55,59,0.0400],[60,64,0.0500],[65,69,0.0535],[70,74,0.0550],[75,79,0.0550],[80,200,0.0550]],female:[[45,49,0.0300],[50,54,0.0300],[55,59,0.0380],[60,64,0.0480],[65,69,0.0515],[70,74,0.0530],[75,79,0.0530],[80,200,0.0530]]},longTermAddons:[[0,19,0.00],[20,29,0.15],[30,39,0.25],[40,200,0.30]]};
+const COPY_OF_HANA={special:{hanaFlat:true,tiers:[{min:5,max:14,rate:0.04},{min:15,max:19,rate:0.05},{min:20,max:24,rate:0.06},{min:25,max:200,rate:0.07}]},interest:{thresholdYears:100,rateBelow:0.05,rateAtOrAbove:0.05},baseRates:{male:[[30,39,0.0250],[40,49,0.0345],[50,54,0.0375],[55,59,0.0435],[60,64,0.0500],[65,69,0.0545],[70,74,0.0585],[75,200,0.0600]],female:[[30,39,0.0250],[40,49,0.0345],[50,54,0.0375],[55,59,0.0435],[60,64,0.0500],[65,69,0.0545],[70,74,0.0585],[75,200,0.0600]]},longTermAddons:[[0,24,0.00],[25,29,0.0],[30,34,0.0],[35,39,0.0],[40,200,0.0]]};
 const BUILTIN_RULES={
-  "KDB생명/더 행복드림 변액연금보험":JSON.parse(JSON.stringify(COPY_OF_KDB)),
-  "IBK생명/연금액 평생보증받는 변액염금_2501":JSON.parse(JSON.stringify(COPY_OF_IBK)),
-  "IM생명/IM 스타트PRO변액염금보험_2506":JSON.parse(JSON.stringify(COPY_OF_IM_START)),
-  "IM생명/IM 마스터PRO변액염금보험_2506":JSON.parse(JSON.stringify(COPY_OF_IM_MASTER))
-//  "삼성생명":JSON.parse(JSON.stringify(COPY_OF_KDB)),
-// "하나생명":JSON.parse(JSON.stringify(COPY_OF_KDB))
+  "KDB생명/더 행복드림 변액연금보험_2508_(15세~70세)":JSON.parse(JSON.stringify(COPY_OF_KDB)),
+  "IBK생명/연금액 평생보증받는 변액염금_2501_(0세~70세)":JSON.parse(JSON.stringify(COPY_OF_IBK)),
+  "하나생명/하나뿐인 변액연금_2501_(0세~65세)":JSON.parse(JSON.stringify(COPY_OF_HANA)),
+  "삼성생명/탄탄한 변액연금_2501_(0세~65세)":JSON.parse(JSON.stringify(COPY_OF_SAMSUNG)),
+  "신한생명/신한one더 라이프연금보험(종신연금형)_(0세~70세)":JSON.parse(JSON.stringify(COPY_OF_SINHAN)),
+  "IM생명/IM 스타트PRO변액염금보험_2506_(0세~30세)":JSON.parse(JSON.stringify(COPY_OF_IM_START)),
+  "IM생명/IM 마스터PRO변액염금보험_2506_(15세~50세)":JSON.parse(JSON.stringify(COPY_OF_IM_MASTER))
 };
 let RULES = BUILTIN_RULES;
 
-/* 유틸 */
+/* ========== 유틸 ========== */
 const fmt=n=>n.toLocaleString('ko-KR');
 const num=v=>Number(String(v).replace(/[^\d.-]/g,''))||0;
 function pickBaseRate(br,sex,startAge){const arr=br[sex];if(!arr)return null;for(const [min,max,rate] of arr){if(startAge>=min&&startAge<=max)return rate}return null}
 function pickAddon(addons,years){for(const [min,max,ad]of addons){if(years>=min&&years<=max)return ad}return 0}
-function ageFromDob(s){if(!s)return NaN;const t=new Date(),d=new Date(s);if(isNaN(d))return NaN;let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return Math.max(0,a)}
-//function dobFromAge(age){const t=new Date();const y=t.getFullYear()-age;let m=t.getMonth(),d=t.getDate();if(m===1&&d===29)d=28;return new Date(y,m,d).toISOString().slice(0,10)}
+function parseDob8(s){if(!s) return null;const m=String(s).match(/^(\d{4})(\d{2})(\d{2})$/);if(!m)return null;const y=+m[1],mo=+m[2]-1,d=+m[3];const dt=new Date(y,mo,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo||dt.getDate()!==d)return null;return dt;}
+function chronologicalAge(dob,today=new Date()){let a=today.getFullYear()-dob.getFullYear();const has=(today.getMonth()>dob.getMonth())||(today.getMonth()===dob.getMonth()&&today.getDate()>=dob.getDate());if(!has)a--;return Math.max(0,a)}
+function insuranceAgeFromDob(dob,today=new Date()){if(!(dob instanceof Date)||isNaN(dob))return NaN;let age=chronologicalAge(dob,today);let last=new Date(today.getFullYear(),dob.getMonth(),dob.getDate());if(today<last)last=new Date(today.getFullYear()-1,dob.getMonth(),dob.getDate());const six=new Date(last);six.setMonth(six.getMonth()+6);if(today>=six)age+=1;return age;}
+function normalizeDobTo8(s){if(!s)return'';const t=String(s).trim();if(/^\d{8}$/.test(t))return t;const m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return m[1]+m[2]+m[3];return t.replace(/[^\d]/g,'').slice(0,8)}
+function dobFromInsuranceAge(age){const today=new Date();const y=today.getFullYear()-age;const m=String(today.getMonth()+1).padStart(2,'0');const d=String(today.getDate()).padStart(2,'0');return `${y}${m}${d}`;}
+function nowKR(){try{return new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})}catch(e){return new Date().toLocaleString('ko-KR')}}
 
-// 나이 → DOB(8자리) 역산 (오늘 기준)
-function dobFromInsuranceAge(age){
-  const today = new Date();
-  // 만나이 계산 후 보정
-  const estYear = today.getFullYear() - age;
-  const month = today.getMonth() + 1;
-  const day = today.getDate();
-  const mm = String(month).padStart(2,'0');
-  const dd = String(day).padStart(2,'0');
-  return `${estYear}${mm}${dd}`;  // YYYYMMDD
+/* ========== 로깅(로컬) ========== */
+const LOG_KEY='calcLogs';
+const getLogs=()=>JSON.parse(localStorage.getItem(LOG_KEY)||'[]');
+const setLogs=arr=>localStorage.setItem(LOG_KEY,JSON.stringify(arr));
+function logCalculation(input, rows){
+  try{
+    const totalPaid=input.monthly*12*input.payYears;
+    const companies=Array.from(selected);
+    const rec={ts:nowKR(),name:(document.getElementById('name').value||'').trim()||null,sex:input.sex,joinAge:input.joinAge,startAge:input.startAge,monthly:input.monthly,payYears:input.payYears,totalPaid,durToStart:input.durToStart,companies,resultCount:rows.length};
+    const arr=getLogs();arr.push(rec);if(arr.length>500)arr.shift();setLogs(arr);console.table([rec]);
+  }catch(e){console.warn('로그 저장 실패:',e)}
 }
 
-
-/* ===== 보험나이 계산용 유틸 ===== */
-
-// 8자리(YYYYMMDD) DOB 파싱
-function parseDob8(s){
-  if(!s) return null;
-  const m = String(s).match(/^(\d{4})(\d{2})(\d{2})$/);
-  if(!m) return null;
-  const y = +m[1], mo = +m[2]-1, d = +m[3];
-  const dt = new Date(y, mo, d);
-  // 유효 날짜 확인
-  if(dt.getFullYear()!==y || dt.getMonth()!==mo || dt.getDate()!==d) return null;
-  return dt;
-}
-
-// 만나이(생일 지났는지 기준)
-function chronologicalAge(dob, today=new Date()){
-  let a = today.getFullYear() - dob.getFullYear();
-  const hasHadBirthday =
-    (today.getMonth() > dob.getMonth()) ||
-    (today.getMonth() === dob.getMonth() && today.getDate() >= dob.getDate());
-  if(!hasHadBirthday) a--;
-  return Math.max(0, a);
-}
-
-// 보험나이: "최근 생일로부터 6개월 지나면 한 살 올림(Nearest Age)"
-function insuranceAgeFromDob(dob, today=new Date()){
-  if(!(dob instanceof Date) || isNaN(dob)) return NaN;
-  let age = chronologicalAge(dob, today);
-
-  // 최근 생일 구하기
-  let lastBirthday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
-  if (today < lastBirthday) {
-    lastBirthday = new Date(today.getFullYear()-1, dob.getMonth(), dob.getDate());
-  }
-
-  // 최근 생일부터 6개월 뒤
-  const sixMonthsAfter = new Date(lastBirthday);
-  sixMonthsAfter.setMonth(sixMonthsAfter.getMonth() + 6);
-
-  if (today >= sixMonthsAfter) age += 1;
-  return age;
-}
-
-// 입력값이 8자리 또는 'YYYY-MM-DD'여도 받도록 보조
-function normalizeDobTo8(s){
-  if(!s) return '';
-  const t = String(s).trim();
-  if (/^\d{8}$/.test(t)) return t;               // 이미 8자리
-  const m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/); // YYYY-MM-DD
-  if (m) return m[1]+m[2]+m[3];
-  return t.replace(/[^\d]/g,'').slice(0,8);       // 숫자만 추출(방어)
-}
-
-
-/* 상태 */
+/* ========== 상태/렌더 ========== */
 let selected=new Set();
-
-/* 렌더 */
 function renderCompanyList(){
-  const box=document.getElementById('companyList');
-  box.innerHTML='';
+  const box=document.getElementById('companyList');box.innerHTML='';
   Object.keys(RULES).forEach(k=>{
     const id=`cmp-${k}`;
     const row=document.createElement('div');
     row.className='company-item';
     row.innerHTML=`<input type="checkbox" id="${id}" data-key="${k}"><label for="${id}">${k}</label>`;
-    const chk = row.querySelector('input');
-    // ▼ 기본 선택 상태 반영
-    chk.checked = selected.has(k);
-    chk.addEventListener('change',e=>{
-      if(e.target.checked){selected.add(k)}else{selected.delete(k)}
-    });
+    const chk=row.querySelector('input');
+    chk.checked=selected.has(k);
+    chk.addEventListener('change',e=>{if(e.target.checked){selected.add(k)}else{selected.delete(k)}});
     box.appendChild(row);
   });
 }
-
-/*
-function renderCompanyList(){
-  const box=document.getElementById('companyList');
-  box.innerHTML='';
-  Object.keys(RULES).forEach(k=>{
-    const id=`cmp-${k}`;
-    const row=document.createElement('div');
-    row.className='company-item';
-    row.innerHTML=`<input type="checkbox" id="${id}" data-key="${k}"><label for="${id}">${k}</label>`;
-    box.appendChild(row);
-    row.querySelector('input').addEventListener('change',e=>{
-      if(e.target.checked){selected.add(k)}else{selected.delete(k)}
-    });
-  });
-}*/
-
-/* 알림 */
 function toast(msg,type='warn'){
   const w=document.getElementById('warnings');
   const div=document.createElement('div');
   const cls=type==='err'?'err':type==='ok'?'ok':'warn';
   div.className=`badge ${cls}`;div.textContent=msg;w.innerHTML='';w.appendChild(div);
 }
-
-/* 동기화 */
 function syncAgeFromDob(){
-  const raw = document.getElementById('dob').value;
-  const dob8 = normalizeDobTo8(raw);
-  if(dob8.length !== 8){ document.getElementById('ageYears').value = ''; return; }
-  const dob = parseDob8(dob8);
-  if(!dob){ document.getElementById('ageYears').value = ''; return; }
-  const ageIns = insuranceAgeFromDob(dob);
-  if(Number.isFinite(ageIns)) document.getElementById('ageYears').value = ageIns;
-  // 입력값 정규화(사용자 편의: 자동으로 8자리만 남겨줌)
-  if(raw !== dob8) document.getElementById('dob').value = dob8;
+  const raw=document.getElementById('dob').value;
+  const dob8=normalizeDobTo8(raw);
+  if(dob8.length!==8){document.getElementById('ageYears').value='';return}
+  const dob=parseDob8(dob8);
+  if(!dob){document.getElementById('ageYears').value='';return}
+  const ageIns=insuranceAgeFromDob(dob);
+  if(Number.isFinite(ageIns))document.getElementById('ageYears').value=ageIns;
+  if(raw!==dob8)document.getElementById('dob').value=dob8;
 }
-
-
-/* 검증 & 계산 */
 function validateInputs(){
-  const name = document.getElementById('name').value.trim();
-  const sex = document.getElementById('sex').value;
-  const monthly = num(document.getElementById('monthly').value);
-  const payYears = parseInt(document.getElementById('payYears').value,10);
-  const startAge = num(document.getElementById('startAge').value);
-
-  let dobRaw = document.getElementById('dob').value;
-  let joinAge = NaN;
-
-  if(dobRaw){ // DOB 입력 우선
-    const dob8 = normalizeDobTo8(dobRaw);
-    const dob = parseDob8(dob8);
-    if(dob){
-      joinAge = insuranceAgeFromDob(dob);
-      document.getElementById('ageYears').value = joinAge;
-      dobRaw = dob8; // 정규화 저장
-      document.getElementById('dob').value = dob8;
-    }
-  } else { // DOB 없고 나이 입력시
-    joinAge = num(document.getElementById('ageYears').value);
-    if(Number.isFinite(joinAge) && joinAge>0){
-      const dob8 = dobFromInsuranceAge(joinAge);
-      document.getElementById('dob').value = dob8;
-    }
+  const name=document.getElementById('name').value.trim();
+  const sex=document.getElementById('sex').value;
+  const monthly=num(document.getElementById('monthly').value);
+  const payYears=parseInt(document.getElementById('payYears').value);
+  const startAge=num(document.getElementById('startAge').value);
+  let dobRaw=document.getElementById('dob').value;
+  let joinAge=NaN;
+  if(dobRaw){
+    const dob8=normalizeDobTo8(dobRaw);
+    const dob=parseDob8(dob8);
+    if(dob){joinAge=insuranceAgeFromDob(dob);document.getElementById('ageYears').value=joinAge;dobRaw=dob8;document.getElementById('dob').value=dob8;}
+  }else{
+    joinAge=num(document.getElementById('ageYears').value);
+    if(Number.isFinite(joinAge)&&joinAge>0){const dob8=dobFromInsuranceAge(joinAge);document.getElementById('dob').value=dob8;}
   }
-
-  if(!name || !sex || !monthly || !payYears || !startAge || !Number.isFinite(joinAge)){
-    toast('이름, 생년월일(8자리) 또는 나이, 성별, 금액·기간·개시나이를 입력해주세요.','err');
-    return null;
-  }
-
-  const dur = startAge - joinAge;
-  if(dur <= 0){
-    toast('연금개시 나이는 가입나이보다 커야 합니다.','err');
-    return null;
-  }
-
-  if(selected.size===0){
-    toast('비교할 보험사를 선택하세요.','err');
-    return null;
-  }
-
-  return { name, sex, monthly, payYears, startAge, joinAge, durToStart: dur };
+  if(!name||!sex||!monthly||!payYears||!startAge||!Number.isFinite(joinAge)){toast('이름, 생년월일(8자리) 또는 나이, 성별, 금액·기간·개시나이를 입력해주세요.','err');return null}
+  const minStartAge=joinAge+payYears;
+  if(startAge<=minStartAge){toast(`연금개시 나이는 (가입나이 ${joinAge}세 + 납입기간 ${payYears}년 = ${minStartAge}세) 보다 커야 합니다.`,'err');return null}
+  if(selected.size===0){toast('비교할 보험사를 선택하세요.','err');return null}
+  return {name,sex,monthly,payYears,startAge,joinAge,durToStart:startAge-joinAge};
 }
-
-// 교체본: 적금식(구간1) + 예금식(구간2) 이자만 합산 후 원금 더하는 방식 + 비율 컬럼 추가
-// 교체본: 변곡점(thresholdYears) 이전/이후를 분리해 이자율을 다르게 적용
-function computeOne(key, input){
-  const rule = RULES[key];
-  const { sex, monthly, payYears, startAge, joinAge, durToStart } = input;
-
-  const totalPaid = monthly * 12 * payYears;        // 총 납입원금
-  const n = payYears * 12;
-  const thresholdY = rule.interest.thresholdYears;
-  const rBelow = rule.interest.rateBelow;
-  const rAbove = rule.interest.rateAtOrAbove;
-
-  const yearsTotal = durToStart;
-  const yearsBelow = Math.min(yearsTotal, thresholdY);
-  const yearsAbove = Math.max(0, yearsTotal - thresholdY);
-
-  // 구간1(적금식 단리)
-  const nBelow = Math.min(n, yearsBelow * 12);
-  const nAbove = n - nBelow;
-  const interestPhase1 =
-    monthly * rBelow * (nBelow * (nBelow + 1) / 24) +
-    monthly * rAbove * (nAbove * (nAbove + 1) / 24);
-
-  // 구간2(예금식 단리)
-  const yearsAfterDeposit = Math.max(0, yearsTotal - payYears);
-  const years2Below = Math.min(Math.max(0, yearsBelow - payYears), yearsAfterDeposit);
-  const years2Above = Math.max(0, yearsAfterDeposit - years2Below);
-  const interestPhase2 =
-    totalPaid * rBelow * years2Below +
-    totalPaid * rAbove * years2Above;
-
-  const guaranteed = totalPaid + interestPhase1 + interestPhase2;
-
-  const base = pickBaseRate(rule.baseRates, sex, startAge);
-  if (base == null) {
-    return { ok:false, message: `${key}: 해당 연금개시 나이의 기본지급률이 없습니다.` };
+function computeOne(key,input){
+  const rule=RULES[key];
+  const {sex,monthly,payYears,startAge,durToStart}=input;
+  // 하나생명 전용
+  if(rule.special&&rule.special.hanaFlat===true){
+    const yearsTotal=durToStart;if(yearsTotal<5)return{ok:false,message:`${key}: 보험기간이 5년 미만이면 계산할 수 없습니다.`};
+    const tiers=rule.special.tiers||[];let r=null;for(const t of tiers){if(yearsTotal>=t.min&&yearsTotal<=t.max){r=t.rate;break}}
+    if(r==null)return{ok:false,message:`${key}: 보험기간 ${yearsTotal}년에 해당하는 금리 구간이 없습니다.`};
+    const totalPaid=monthly*12*payYears;const n=payYears*12;
+    const interestPhase1=monthly*r*(n*(n+1)/24);
+    const yearsAfter=Math.max(0,yearsTotal-payYears);
+    const interestPhase2=totalPaid*r*yearsAfter;
+    const guaranteed=totalPaid+interestPhase1+interestPhase2;
+    const base=pickBaseRate(rule.baseRates,sex,startAge);if(base==null)return{ok:false,message:`${key}: 해당 연금개시 나이의 기본지급률이 없습니다.`};
+    const addon=pickAddon(rule.longTermAddons,yearsTotal);
+    const annual=guaranteed*base*(1+addon);
+    const pct=v=>(v*100).toFixed(2)+'%';
+    return{ok:true,row:[key,pct(base),pct(addon),fmt(Math.round(guaranteed))+'원',fmt(Math.round(annual))+'원'],meta:{totalPaid}};
   }
-  const addon = pickAddon(rule.longTermAddons, durToStart);
-  const annual = guaranteed * base * (1 + addon);
-
-  const pct = v => (v * 100).toFixed(2) + '%';
-  return {
-    ok: true,
-    row: [
-      key,                                  // 상품이름
-      pct(base),                            // 기본지급률
-      pct(addon),                           // 장기유지가산율
-      fmt(Math.round(guaranteed)) + '원',    // 최저보증연금액
-      fmt(Math.round(annual)) + '원'         // 연금액(연)
-    ],
-    meta: { totalPaid } // 필요 시 참조
-  };
+  // 기타 공통
+  const totalPaid=monthly*12*payYears;const n=payYears*12;
+  const thresholdY=rule.interest.thresholdYears;const rBelow=rule.interest.rateBelow;const rAbove=rule.interest.rateAtOrAbove;
+  const yearsTotal=durToStart;const yearsBelow=Math.min(yearsTotal,thresholdY);
+  const nBelow=Math.min(n,yearsBelow*12);const nAbove=n-nBelow;
+  const interestPhase1=monthly*rBelow*(nBelow*(nBelow+1)/24)+monthly*rAbove*(nAbove*(nAbove+1)/24);
+  const yearsAfter=Math.max(0,yearsTotal-payYears);
+  const years2Below=Math.min(Math.max(0,yearsBelow-payYears),yearsAfter);
+  const years2Above=Math.max(0,yearsAfter-years2Below);
+  const interestPhase2=totalPaid*rBelow*years2Below+totalPaid*rAbove*years2Above;
+  const guaranteed=totalPaid+interestPhase1+interestPhase2;
+  const base=pickBaseRate(rule.baseRates,sex,startAge);if(base==null)return{ok:false,message:`${key}: 해당 연금개시 나이의 기본지급률이 없습니다.`};
+  const addon=pickAddon(rule.longTermAddons,durToStart);
+  const annual=guaranteed*base*(1+addon);
+  const pct=v=>(v*100).toFixed(2)+'%';
+  return{ok:true,row:[key,pct(base),pct(addon),fmt(Math.round(guaranteed))+'원',fmt(Math.round(annual))+'원'],meta:{totalPaid}};
 }
-
-
-
-
 function renderTable(rows){
   const tb=document.querySelector('#resultTable tbody');tb.innerHTML='';
   rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(c=>{const td=document.createElement('td');td.textContent=c;tr.appendChild(td)});tb.appendChild(tr)});
 }
 function renderMeta(input){
-  const box = document.getElementById('resultMeta');
-  if(!box) return;
-
-  const totalPaid = input.monthly * 12 * input.payYears;
-
-  const kv = [
-    ['연금개시나이', `${input.startAge}세`],
-    ['월납입금', fmt(input.monthly) + '원'],
-    ['납입기간', `${input.payYears}년`],
-    ['총 납입금액', fmt(Math.round(totalPaid)) + '원'],
-  ];
-
-  // "결과" 제목 오른쪽에 가로 칩으로 출력
-  box.innerHTML = kv.map(([k,v]) =>
-    `<span class="meta-chip">
-       <span class="meta-label">${k}</span>
-       <span class="meta-value">${v}</span>
-     </span>`
-  ).join('');
+  const box=document.getElementById('resultMeta');if(!box)return;
+  const totalPaid=input.monthly*12*input.payYears;
+  const kv=[['연금개시나이',`${input.startAge}세`],['월납입금',fmt(input.monthly)+'원'],['납입기간',`${input.payYears}년`],['총 납입금액',fmt(Math.round(totalPaid))+'원']];
+  box.innerHTML=kv.map(([k,v])=>`<span class="meta-chip"><span class="meta-label">${k}</span><span class="meta-value">${v}</span></span>`).join('');
 }
 
-
-
-
-
-
-
-/* 액션 */
-function toCSV(){
-  const head = [
-    '상품이름',
-    '기본지급률',
-    '장기유지가산율',
-    '최저보증연금액',
-    '연금액'
-  ];
-  const rows = [...document.querySelectorAll('#resultTable tbody tr')]
-    .map(tr => [...tr.children].map(td => td.textContent));
-  const csv = [head, ...rows]
-    .map(r => r.map(v => `"${String(v).replace(/"/g,'\"')}"`).join(','))
-    .join('\n');
-  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'annuity_comparison.csv';
-  a.click();
-  URL.revokeObjectURL(url);
+/* ========== 개발자 패널(UI) ========== */
+const $ = sel => document.querySelector(sel);
+function openDevPanel(){ $('#devBackdrop').style.display='flex'; renderDevTable(); }
+function closeDevPanel(){ $('#devBackdrop').style.display='none'; }
+function renderDevTable(){
+  const tbody=$('#devTable tbody'); const logs=getLogs();
+  $('#logCount').textContent=`${logs.length}건`;
+  tbody.innerHTML='';
+  logs.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input type="checkbox" data-idx="${i}"></td>
+      <td>${i+1}</td>
+      <td>${r.ts??''}</td>
+      <td>${r.name??''}</td>
+      <td>${r.sex??''}</td>
+      <td>${r.joinAge??''}</td>
+      <td>${r.startAge??''}</td>
+      <td>${fmt(r.monthly??0)}</td>
+      <td>${r.payYears??''}</td>
+      <td>${fmt(r.totalPaid??0)}</td>
+      <td>${r.durToStart??''}</td>
+      <td>${Array.isArray(r.companies)?r.companies.join(' | '):''}</td>
+      <td>${r.resultCount??''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  // 전체선택 체크 초기화
+  const all=$('#chkAll'); if(all){all.checked=false;}
+}
+function exportLogsCSV(){
+  const data=getLogs(); if(!data.length){toast('내보낼 로그가 없습니다.','warn');return;}
+  const headers=Object.keys(data[0]);
+  const csv=[headers.join(','), ...data.map(row=>headers.map(h=>`"${String(row[h]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='calcLogs.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function deleteSelectedLogs(){
+  const checks=[...document.querySelectorAll('#devTable tbody input[type="checkbox"]:checked')];
+  if(checks.length===0){toast('선택된 로그가 없습니다.','warn');return;}
+  if(!confirm(`${checks.length}건을 삭제할까요?`))return;
+  const idxs=checks.map(ch=>+ch.dataset.idx).sort((a,b)=>b-a);
+  const logs=getLogs();
+  idxs.forEach(i=>{ if(i>=0 && i<logs.length) logs.splice(i,1); });
+  setLogs(logs); renderDevTable(); toast('선택 삭제 완료','ok');
+}
+function clearAllLogs(){
+  const logs=getLogs(); if(!logs.length){toast('이미 비어 있습니다.','warn');return;}
+  if(!confirm('모든 로그를 초기화할까요? 되돌릴 수 없습니다.'))return;
+  localStorage.removeItem(LOG_KEY); renderDevTable(); toast('전체 초기화 완료','ok');
 }
 
-
-function shareLink(){
-  const params=new URLSearchParams();
-  ['name','dob','ageYears','sex','monthly','payYears','startAge'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)params.set(id,el.value)});
-  params.set('companies',Array.from(selected).join('|'));
-  const base=location.origin?(location.origin+location.pathname):location.href.split('#')[0].split('?')[0];
-  const share=base+'?'+params.toString();
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(share).then(()=>toast('결과 링크가 복사되었습니다.','ok'))}else{prompt('아래 링크를 복사하세요',share)}
-}
-function resetAll(){
-  document.getElementById('name').value='';
-  document.getElementById('dob').value='';
-  document.getElementById('ageYears').value='';
-  document.getElementById('sex').value='male';
-  document.getElementById('monthly').value='1000000'; // ▼ 기본 월납입
-  document.getElementById('payYears').value='10';
-  document.getElementById('startAge').value='65';     // ▼ 기본 개시나이
-
-  // ▼ 모든 회사 선택
-  selected = new Set(Object.keys(RULES));
-  document.getElementById('companyList').innerHTML='';
-  renderCompanyList();
-
-  document.querySelector('#resultTable tbody').innerHTML='';
-  document.getElementById('warnings').innerHTML='';
-  toast('초기화 완료 (65세·월 1,000,000원·전사 선택)', 'ok');
-}
-
-
-/* 쿼리 로드 */
-function loadFromQuery(){
-  const q = new URLSearchParams(location.search);
-  const setIf = id => { if(q.get(id)){ document.getElementById(id).value = q.get(id) } };
-  ['name','sex','monthly','payYears','startAge'].forEach(setIf);
-
-  if(q.get('dob')){
-    const dob8 = normalizeDobTo8(q.get('dob'));
-    document.getElementById('dob').value = dob8;
-    syncAgeFromDob();
-  }
-  if(q.get('companies')){
-    const want=new Set(q.get('companies').split('|'));
-    document.querySelectorAll('#companyList input[type="checkbox"]').forEach(chk=>{
-      const k=chk.dataset.key;if(want.has(k)){chk.checked=true;selected.add(k)}
-    });
-  }
-}
-
-/* 테스트 */
-function almostEqual(a,b,eps=1){return Math.abs(a-b)<=eps}
-/* ===== runSelfTests 교체본 ===== */
-function runSelfTests(){
-  const numify = s => Number(String(s).replace(/[^\d.-]/g,'')) || 0;
-  const almostEqual = (a,b,eps=2)=>Math.abs(a-b)<=eps;
-
-  // RULES에서 회사명으로 시작하는 키 자동 탐색
-  const KDB_KEY = Object.keys(RULES).find(k => k.startsWith('KDB생명'));
-  const IBK_KEY = Object.keys(RULES).find(k => k.startsWith('IBK생명'));
-  if (!KDB_KEY || !IBK_KEY) {
-    const el = document.getElementById('testResults');
-    el.innerHTML = '<b class="fail">FAIL</b> 테스트 키 탐색 실패: RULES 키를 확인하세요.';
-    return;
-  }
-  const R_KDB = RULES[KDB_KEY];
-  const R_IBK = RULES[IBK_KEY];
-
-  function expectGuaranteed(monthly, payYears, durToStart, rule){
-    const totalPaid = monthly*12*payYears;
-    const n = payYears*12;
-    const thresholdY = rule.interest.thresholdYears;
-    const rBelow = rule.interest.rateBelow;
-    const rAbove = rule.interest.rateAtOrAbove;
-    const yearsTotal = durToStart;
-    const yearsBelow = Math.min(yearsTotal, thresholdY);
-    const nBelow = Math.min(n, yearsBelow*12);
-    const nAbove = n - nBelow;
-    const interestPhase1 =
-      monthly * rBelow * (nBelow * (nBelow + 1) / 24) +
-      monthly * rAbove * (nAbove * (nAbove + 1) / 24);
-    const yearsAfter = Math.max(0, yearsTotal - payYears);
-    const years2Below = Math.min(Math.max(0, yearsBelow - payYears), yearsAfter);
-    const years2Above = Math.max(0, yearsAfter - years2Below);
-    const interestPhase2 =
-      totalPaid * rBelow * years2Below +
-      totalPaid * rAbove * years2Above;
-    return Math.round(totalPaid + interestPhase1 + interestPhase2);
-  }
-
-  function caseRun(companyKey, sex, monthly, payYears, joinAge, startAge){
-    const dur = startAge - joinAge;
-    const out = computeOne(companyKey, {sex, monthly, payYears, startAge, joinAge, durToStart: dur});
-    return {dur, out};
-  }
-
-  // 테스트 1
-  (function(){
-    const monthly=1000000, payYears=10, joinAge=47, startAge=68;
-    const {dur, out} = caseRun(KDB_KEY,'male',monthly,payYears,joinAge,startAge);
-    const expectG = expectGuaranteed(monthly, payYears, dur, R_KDB);
-    const okRow = out.ok === true;
-    const gotG = okRow ? numify(out.row[3]) : NaN; // 5열 중 4번째
-    const base = pickBaseRate(R_KDB.baseRates, 'male', startAge);
-    const addon = pickAddon(R_KDB.longTermAddons, dur);
-    const expectAnnual = Math.round(expectG * base * (1 + addon));
-    const gotA = okRow ? numify(out.row[4]) : NaN; // 5열 중 5번째
-    const t1 = okRow && almostEqual(gotG, expectG, 2) && almostEqual(gotA, expectAnnual, 2);
-    updateTestResultLine(1, t1);
-  })();
-
-  // 테스트 2
-  (function(){
-    const monthly=300000, payYears=10, joinAge=45, startAge=65;
-    const {dur, out} = caseRun(KDB_KEY,'male',monthly,payYears,joinAge,startAge);
-    const expectG = expectGuaranteed(monthly, payYears, dur, R_KDB);
-    const okRow = out.ok === true;
-    const gotG = okRow ? numify(out.row[3]) : NaN;
-    const base = pickBaseRate(R_KDB.baseRates, 'male', startAge);
-    const addon = pickAddon(R_KDB.longTermAddons, dur);
-    const expectAnnual = Math.round(expectG * base * (1 + addon));
-    const gotA = okRow ? numify(out.row[4]) : NaN;
-    const t2 = okRow && almostEqual(gotG, expectG, 2) && almostEqual(gotA, expectAnnual, 2);
-    updateTestResultLine(2, t2);
-  })();
-
-  // 테스트 3
-  (function(){
-    const monthly=1000000, payYears=10, joinAge=47, startAge=68;
-    const {dur, out} = caseRun(IBK_KEY,'male',monthly,payYears,joinAge,startAge);
-    const expectG = expectGuaranteed(monthly, payYears, dur, R_IBK);
-    const okRow = out.ok === true;
-    const gotG = okRow ? numify(out.row[3]) : NaN;
-    const base = pickBaseRate(R_IBK.baseRates, 'male', startAge);
-    const addon = pickAddon(R_IBK.longTermAddons, dur);
-    const expectAnnual = Math.round(expectG * base * (1 + addon));
-    const gotA = okRow ? numify(out.row[4]) : NaN;
-    const t3 = okRow && almostEqual(gotG, expectG, 2) && almostEqual(gotA, expectAnnual, 2);
-    updateTestResultLine(3, t3);
-  })();
-
-  function updateTestResultLine(n, pass){
-    const el = document.getElementById('testResults');
-    const cls = pass ? 'pass' : 'fail';
-    const text = pass ? 'PASS' : 'FAIL';
-    const prev = el.innerHTML;
-    el.innerHTML = (prev ? prev + '<br/>' : '') + `테스트${n}: <b class="${cls}">${text}</b>`;
-  }
-}
-
-
-
-/* 시작 */
+/* ========== 초기 바인딩 ========== */
 (function init(){
   try{
-    // ▼ 기본: 모든 보험사 선택
-    selected = new Set(Object.keys(RULES));
+    // 기본: 모든 회사 선택 & 렌더
+    selected=new Set(Object.keys(RULES)); renderCompanyList();
 
-    renderCompanyList();
+    // 기본값
+    if(!document.getElementById('monthly').value) document.getElementById('monthly').value='1000000';
+    if(!document.getElementById('payYears').value) document.getElementById('payYears').value='10';
+    if(!document.getElementById('startAge').value) document.getElementById('startAge').value='65';
 
-    // DOB 변경 시 보험나이 동기화(기존)
+    // 이벤트
     document.getElementById('dob').addEventListener('input',syncAgeFromDob);
+    document.getElementById('ageYears').addEventListener('input',()=>{
+      const age=num(document.getElementById('ageYears').value);
+      if(!Number.isFinite(age)||age<=0)return;
+      document.getElementById('dob').value=dobFromInsuranceAge(age);
+    });
 
-    // ▼ 기본값: 비어 있을 때만 주입
-    const monthlyEl = document.getElementById('monthly');
-    if(!monthlyEl.value) monthlyEl.value = '1000000';
-
-    const startAgeEl = document.getElementById('startAge');
-    if(!startAgeEl.value) startAgeEl.value = '65';
-
-    // 액션 바인딩(기존)
     document.getElementById('calcBtn').addEventListener('click',()=>{
-      const input=validateInputs();if(!input)return;
+      const input=validateInputs(); if(!input)return;
       const rows=[];
-      for(const k of selected){const out=computeOne(k,input);if(!out.ok){toast(out.message,'warn');continue}rows.push(out.row)}
-      if(rows.length===0){toast('표시할 결과가 없습니다.','warn');return}
-      renderTable(rows);
-renderMeta(input);   // ← 추가: 우측 요약 갱신
-toast('계산 완료','ok');
-
-    });
-    document.getElementById('resetBtn').addEventListener('click',resetAll);
-    document.getElementById('csvBtn').addEventListener('click',toCSV);
-    document.getElementById('shareBtn').addEventListener('click',shareLink);
-    document.getElementById('ageYears').addEventListener('input', ()=>{
-      const age = num(document.getElementById('ageYears').value);
-      if(!Number.isFinite(age) || age<=0) return;
-      const dob8 = dobFromInsuranceAge(age);
-      document.getElementById('dob').value = dob8;
+      for(const k of selected){
+        const out=computeOne(k,input);
+        if(!out.ok){toast(out.message,'warn');continue}
+        rows.push(out.row);
+      }
+      if(!rows.length){toast('표시할 결과가 없습니다.','warn');return}
+      renderTable(rows); renderMeta(input); toast('계산 완료','ok');
+      logCalculation(input,rows);
     });
 
-    
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      document.getElementById('name').value='';
+      document.getElementById('dob').value='';
+      document.getElementById('ageYears').value='';
+      document.getElementById('sex').value='male';
+      document.getElementById('monthly').value='1000000';
+      document.getElementById('payYears').value='10';
+      document.getElementById('startAge').value='65';
+      selected=new Set(Object.keys(RULES));
+      document.getElementById('companyList').innerHTML=''; renderCompanyList();
+      document.querySelector('#resultTable tbody').innerHTML=''; document.getElementById('warnings').innerHTML='';
+      toast('초기화 완료 (65세·월 1,000,000원·전사 선택)','ok');
+    });
 
-    // ▼ 쿼리파라미터가 있으면 그 값으로 덮어쓰기
-    loadFromQuery();
+    // 개발자 패널 바인딩
+   // document.getElementById('devBtn').addEventListener('click',openDevPanel);
+   // 개발자 패널 바인딩 (비밀번호 체크 추가)
+document.getElementById('devBtn').addEventListener('click', () => {
+  const pw = prompt('개발자 테스트 비밀번호를 입력하세요:');
+  if (pw === 'parkss') {
+    openDevPanel();
+  } else if (pw !== null) {
+    toast('비밀번호가 올바르지 않습니다.', 'err');
+  }
+});
 
-    //runSelfTests();
+   
+    document.getElementById('devClose').addEventListener('click',closeDevPanel);
+    document.getElementById('btnRefresh').addEventListener('click',renderDevTable);
+    document.getElementById('btnExport').addEventListener('click',exportLogsCSV);
+    document.getElementById('btnDeleteSel').addEventListener('click',deleteSelectedLogs);
+    document.getElementById('btnClearAll').addEventListener('click',clearAllLogs);
+    document.getElementById('chkAll').addEventListener('change',e=>{
+      const on=e.target.checked;
+      document.querySelectorAll('#devTable tbody input[type="checkbox"]').forEach(ch=>ch.checked=on);
+    });
+
   }catch(e){
     const w=document.getElementById('warnings');const div=document.createElement('div');
     div.className='badge err';div.textContent='오류가 발생했습니다: '+(e&&e.message?e.message:String(e));w.appendChild(div);
     console.error(e);
   }
 })();
-
 </script>
 </body>
 </html>
